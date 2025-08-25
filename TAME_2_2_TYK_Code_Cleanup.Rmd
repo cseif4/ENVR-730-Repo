@@ -1,0 +1,50 @@
+---
+title: "TAME_2_2_TYK_Code_Cleanup"
+date: "2025-08-25"
+output: html_notebook
+---
+
+## Graphing example 
+
+# Loading packages
+```{r}
+library(tidyverse)
+```
+
+# Creating an example data.frame
+```{r}
+values_for_groups <- data.frame(group = c("A", "A", "A", "B", "B", "B", "C", "C", "C"), 
+    value = c(1, 2, 3, 4, 5, 6, 7, 8, 9))
+```
+
+# Calculating the mean of each group
+```{r}
+group_means <- values_for_groups %>% 
+    group_by(group) %>% 
+    summarise(across(value,mean)) %>% 
+    rename("mean" = "value")
+```
+
+# Calculating the standard deviation of each group
+```{r}
+group_std_devs <- values_for_groups %>% 
+    group_by(group) %>% 
+    summarise(across(value,sd)) %>% 
+    rename("std_dev"="value")
+```
+
+# Joining mean and standard deviation dataframes by group
+```{r}
+group_summary_stats <- left_join(group_means,group_std_devs,by="group")
+```
+
+# Graphing group summary stats using ggplot
+```{r}
+ggplot() + 
+    geom_col(data=group_summary_stats, aes(x=group,y=mean)) +   
+    geom_errorbar(data=group_summary_stats,aes(x=group,ymin=mean-std_dev,ymax=mean+std_dev,width = 0.2)) + 
+    geom_jitter(data=values_for_groups,aes(x=group,y=value),position=position_jitter(0.15), size = 2)
+```
+
+
+
